@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Bounce Ball</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="game-root">
+
+  <!-- ================= CANVAS ================= -->
+  <canvas id="game-canvas"></canvas>
+
+  <!-- ================= HUD (in-game) ================= -->
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <div class="hud-pill" id="hud-lives">
+        <span class="hud-icon">●</span><span id="lives-value">3</span>
+      </div>
+      <div class="hud-pill hud-health">
+        <span class="hud-icon">♥</span>
+        <div class="health-track"><div id="health-fill" class="health-fill"></div></div>
+      </div>
+      <div class="hud-pill" id="hud-coins">
+        <span class="hud-icon">◍</span><span id="coins-value">0</span>
+      </div>
+      <div class="hud-pill" id="hud-score">
+        <span class="hud-icon">★</span><span id="score-value">0</span>
+      </div>
+      <div class="hud-pill" id="hud-timer">
+        <span class="hud-icon">⏱</span><span id="timer-value">0:00</span>
+      </div>
+      <div class="hud-spacer"></div>
+      <div class="hud-pill" id="fps-counter">60 fps</div>
+      <button id="pause-btn" class="icon-btn" aria-label="Pause">❚❚</button>
+    </div>
+    <div id="level-banner" class="level-banner"></div>
+    <div id="toast-layer"></div>
+  </div>
+
+  <!-- ================= TOUCH CONTROLS ================= -->
+  <div id="touch-controls" class="hidden">
+    <div class="touch-left">
+      <button id="touch-left-btn" class="touch-btn" aria-label="Left">◀</button>
+      <button id="touch-right-btn" class="touch-btn" aria-label="Right">▶</button>
+    </div>
+    <div class="touch-right">
+      <button id="touch-jump-btn" class="touch-btn touch-jump" aria-label="Jump">⤒</button>
+    </div>
+  </div>
+
+  <!-- ================= MAIN MENU ================= -->
+  <div id="screen-menu" class="screen">
+    <div class="menu-bg-blob blob-a"></div>
+    <div class="menu-bg-blob blob-b"></div>
+    <div class="menu-card">
+      <div id="logo-ball" class="logo-ball"></div>
+      <h1 class="game-title">BOUNCE<span class="title-accent">BALL</span></h1>
+      <p class="game-subtitle">squash. stretch. survive the drop.</p>
+      <div class="menu-buttons">
+        <button class="btn btn-primary" id="btn-play">▶ Play</button>
+        <button class="btn btn-secondary" id="btn-levels">☰ Levels</button>
+        <button class="btn btn-secondary" id="btn-settings">⚙ Settings</button>
+      </div>
+      <div class="menu-footer">best score: <span id="menu-best-score">0</span></div>
+    </div>
+  </div>
+
+  <!-- ================= LEVEL SELECT ================= -->
+  <div id="screen-levels" class="screen hidden">
+    <div class="panel-card wide">
+      <h2 class="panel-title">Select Level</h2>
+      <div id="level-grid" class="level-grid"></div>
+      <button class="btn btn-secondary" id="btn-levels-back">← Back</button>
+    </div>
+  </div>
+
+  <!-- ================= SETTINGS ================= -->
+  <div id="screen-settings" class="screen hidden">
+    <div class="panel-card">
+      <h2 class="panel-title">Settings</h2>
+      <div class="setting-row">
+        <span>Sound Effects</span>
+        <button class="toggle-btn" id="toggle-sfx" data-on="true">ON</button>
+      </div>
+      <div class="setting-row">
+        <span>Music</span>
+        <button class="toggle-btn" id="toggle-music" data-on="true">ON</button>
+      </div>
+      <div class="setting-row">
+        <span>Touch Controls</span>
+        <button class="toggle-btn" id="toggle-touch" data-on="auto">AUTO</button>
+      </div>
+      <div class="setting-row">
+        <span>Show FPS</span>
+        <button class="toggle-btn" id="toggle-fps" data-on="false">OFF</button>
+      </div>
+      <button class="btn btn-danger" id="btn-reset-progress">Reset Progress</button>
+      <button class="btn btn-secondary" id="btn-settings-back">← Back</button>
+    </div>
+  </div>
+
+  <!-- ================= PAUSE MENU ================= -->
+  <div id="screen-pause" class="screen hidden overlay-screen">
+    <div class="panel-card">
+      <h2 class="panel-title">Paused</h2>
+      <div class="menu-buttons">
+        <button class="btn btn-primary" id="btn-resume">▶ Resume</button>
+        <button class="btn btn-secondary" id="btn-restart-level">↺ Restart Level</button>
+        <button class="btn btn-secondary" id="btn-pause-settings">⚙ Settings</button>
+        <button class="btn btn-secondary" id="btn-quit-menu">☰ Main Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= GAME OVER ================= -->
+  <div id="screen-gameover" class="screen hidden overlay-screen">
+    <div class="panel-card">
+      <h2 class="panel-title sad">Game Over</h2>
+      <p class="panel-sub">out of lives — but every bounce teaches you the level.</p>
+      <div class="stat-line">Score: <span id="gameover-score">0</span></div>
+      <div class="menu-buttons">
+        <button class="btn btn-primary" id="btn-gameover-retry">↺ Try Again</button>
+        <button class="btn btn-secondary" id="btn-gameover-menu">☰ Main Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= LEVEL COMPLETE ================= -->
+  <div id="screen-levelcomplete" class="screen hidden overlay-screen">
+    <div class="panel-card">
+      <h2 class="panel-title happy">Level Complete!</h2>
+      <div class="stat-grid">
+        <div><span class="stat-label">Time</span><span id="lc-time">0:00</span></div>
+        <div><span class="stat-label">Coins</span><span id="lc-coins">0/0</span></div>
+        <div><span class="stat-label">Score</span><span id="lc-score">0</span></div>
+      </div>
+      <div id="lc-stars" class="stars">★★★</div>
+      <div class="menu-buttons">
+        <button class="btn btn-primary" id="btn-next-level">Next Level ▶</button>
+        <button class="btn btn-secondary" id="btn-lc-levels">☰ Level Select</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= VICTORY ================= -->
+  <div id="screen-victory" class="screen hidden overlay-screen">
+    <div class="panel-card">
+      <h2 class="panel-title happy">You Beat Bounce Ball!</h2>
+      <p class="panel-sub">Every level, every coin within reach — nicely bounced.</p>
+      <div class="stat-line">Final Score: <span id="victory-score">0</span></div>
+      <div class="menu-buttons">
+        <button class="btn btn-primary" id="btn-victory-menu">☰ Main Menu</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="levels.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
